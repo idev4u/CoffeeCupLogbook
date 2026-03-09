@@ -46,5 +46,11 @@ backups/
 # do not check in this file the env vars ar stored in this file
 mise.toml
 
-# vs code specific folder 
+# vs code specific folder
 .vscode/
+
+# scratchpad dateien
+docs/*.html
+# todo steps for the pair
+docs/Pakage_tracking.md
+docs/homescreen_design.md
