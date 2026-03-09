@@ -139,3 +139,5 @@ If you want to support the work on Tally Go!, you can do so here:
 ---
 
 [more details](docs/extend_details.md)
+
+[Manage Secrets](docs/manage_secrets.md)
