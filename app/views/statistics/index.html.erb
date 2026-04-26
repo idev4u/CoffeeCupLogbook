@@ -164,7 +164,7 @@
               Bars
             </span>
           </div>
-  
+
           <%= column_chart @avg_cups_by_size_chart,
                 height: "224px",
                 colors: ["#b8b3ff"],
@@ -273,7 +273,7 @@
             <li class="flex items-center justify-between rounded-[var(--radius-md)] border border-[color:var(--glass-border)] bg-[color:var(--glass-weak)] px-3 py-2">
               <div class="flex flex-col">
                 <span class="text-xs font-medium text-[color:var(--text)]">
-                  <%= pack[:cup_type] %> — <%= pack[:size] %>g
+                  <%= pack[:entry_kind] %> — <%= pack[:size] %>g
                 </span>
                 <span class="text-[11px] text-[color:var(--text-subtle)]">
                   opened <%= I18n.l(pack[:opened_at].to_date) %>

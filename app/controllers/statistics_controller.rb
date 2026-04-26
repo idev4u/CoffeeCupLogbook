@@ -3,23 +3,23 @@ class StatisticsController < ApplicationController
     scope = Logbook.all
 
     today      = Time.zone.today
-    @today     = scope.where(cup_type: "Coffee", created_at: today.all_day).sum(:amount)
-    @this_week = scope.where(cup_type: "Coffee", created_at: today.all_week).sum(:amount)
-    @this_month = scope.where(cup_type: "Coffee", created_at: today.all_month).sum(:amount)
-    @total     = scope.where(cup_type: "Coffee").sum(:amount)
+    @today     = scope.where(entry_kind: "Coffee", created_at: today.all_day).sum(:amount)
+    @this_week = scope.where(entry_kind: "Coffee", created_at: today.all_week).sum(:amount)
+    @this_month = scope.where(entry_kind: "Coffee", created_at: today.all_month).sum(:amount)
+    @total     = scope.where(entry_kind: "Coffee").sum(:amount)
 
     @cups_per_day = scope
-      .where(cup_type: "Coffee")
+      .where(entry_kind: "Coffee")
       .group_by_day(:created_at, last: 14)
       .sum(:amount)
 
     @cups_per_month = scope
-      .where(cup_type: "Coffee")
+      .where(entry_kind: "Coffee")
       .group_by_month(:created_at, last: 6)
       .sum(:amount)
 
     @cups_by_type = scope
-      .group(:cup_type)
+      .group(:entry_kind)
       .sum(:amount)
       .sort_by { |_, v| -v } # meistgetrunkene zuerst
 
@@ -27,7 +27,7 @@ class StatisticsController < ApplicationController
 
     # 👉 Cups per Package (nur verbrauchte Pakete, offene werden ignoriert)
     package_entries = scope
-      .where(cup_type: [ "Probe Package", "Plauen Gold Package" ])
+      .where(entry_kind: [ "Probe Package", "Plauen Gold Package" ])
       .where.not(package_size_grams: nil)
       .order(:created_at)
 
@@ -46,14 +46,14 @@ class StatisticsController < ApplicationController
         end_time   = package_entries[index + 1].created_at
 
         coffees_in_package = scope
-          .where(cup_type: "Coffee")
+          .where(entry_kind: "Coffee")
           .where(created_at: start_time..end_time)
           .sum(:amount)
 
         size = package.package_size_grams
 
         @packages_detailed << {
-          cup_type: package.cup_type,
+          entry_kind: package.entry_kind,
           size:     size,
           opened_at: start_time,
           coffees:  coffees_in_package

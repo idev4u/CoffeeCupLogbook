@@ -3,7 +3,7 @@ class Logbook < ApplicationRecord
 
     before_validation :set_package_size_from_type
 
-    validates :cup_type, presence: true, length: { maximum: 100 }
+    validates :entry_kind, presence: true, length: { maximum: 100 }
     validates :amount, presence: true, numericality: {
               only_integer: true,
               greater_than: 0,
@@ -14,13 +14,13 @@ class Logbook < ApplicationRecord
     private
 
     def package_size_required_for_package
-      if cup_type == "Package" && package_size_grams.blank?
+      if entry_kind == "Package" && package_size_grams.blank?
         errors.add(:package_size_grams, "must be set for packages")
       end
     end
 
     def set_package_size_from_type
-      case cup_type
+      case entry_kind
       when "Probe Package"
         self.package_size_grams = 250
       when "Plauen Gold Package"

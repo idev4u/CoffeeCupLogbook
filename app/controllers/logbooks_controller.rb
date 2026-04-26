@@ -1,13 +1,10 @@
 class LogbooksController < ApplicationController
   def index
-    # @logbooks = Logbook.all
-    # @logbooks = Logbook.where(cup_type: "Coffee")
-
     today = Time.zone.today
     yesterday = today - 1.day
 
-    @today_cups = Logbook.where(cup_type: "Coffee", created_at: today.all_day).sum(:amount)
-    @yesterday_cups = Logbook.where(cup_type: "Coffee", created_at: yesterday.all_day).sum(:amount)
+    @today_cups = Logbook.where(entry_kind: "Coffee", created_at: today.all_day).sum(:amount)
+    @yesterday_cups = Logbook.where(entry_kind: "Coffee", created_at: yesterday.all_day).sum(:amount)
     @last_package_at = Logbook.where.not(package_size_grams: nil).order(created_at: :desc).pick(:created_at)
   end
 
@@ -42,9 +39,8 @@ class LogbooksController < ApplicationController
 
     if @logbook.save
       if params[:quick_add] == "1"
-        # @logbook_sum = Logbook.where(cup_type: "Coffee").sum(:amount)
         today = Time.zone.today
-        @today_cups = Logbook.where(cup_type: "Coffee", created_at: today.all_day).sum(:amount)
+        @today_cups = Logbook.where(entry_kind: "Coffee", created_at: today.all_day).sum(:amount)
       end
       respond_to do |format|
       if params[:quick_add] == "1"
@@ -68,7 +64,7 @@ class LogbooksController < ApplicationController
   private
   def logbook_params
     params.require(:logbook).permit(
-      :cup_type,
+      :entry_kind,
       :amount,
       :package_size_grams,
       :opened_on,

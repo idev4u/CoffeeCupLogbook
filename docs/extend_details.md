@@ -285,7 +285,7 @@ kamal console
 
 ```ruby
 Logbook.all.each do | lb |
-  puts lb.cup_type+"::"+lb.id.to_s+":"+lb.created_at.to_s
+  puts lb.entry_kind+"::"+lb.id.to_s+":"+lb.created_at.to_s
 end
 ```
 

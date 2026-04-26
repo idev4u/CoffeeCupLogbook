@@ -27,13 +27,13 @@
   <%= form.hidden_field :amount, value: 1 %>
 
   <div>
-    <%= form.label :cup_type, "Paketgröße", class: "block text-xs font-semibold tracking-wide text-[color:var(--text-subtle)] uppercase" %>
+    <%= form.label :entry_kind, "Paketgröße", class: "block text-xs font-semibold tracking-wide text-[color:var(--text-subtle)] uppercase" %>
     <div class="mt-3 grid grid-cols-1 gap-3">
       <label class="flex items-center justify-between rounded-[var(--radius-md)] border border-[color:var(--glass-border)] bg-[color:var(--glass-weak)] px-4 py-3 shadow-sm backdrop-blur
                     cursor-pointer transition peer-checked:border-[color:var(--accent)] peer-checked:bg-[color:var(--accent-soft)] peer-checked:shadow-md">
-        <%= form.radio_button :cup_type, "Plauen Gold Package",
+        <%= form.radio_button :entry_kind, "Plauen Gold Package",
               class: "peer sr-only",
-              checked: (logbook.cup_type.blank? || logbook.cup_type == "Plauen Gold Package") %>
+              checked: (logbook.entry_kind.blank? || logbook.entry_kind == "Plauen Gold Package") %>
         <div class="flex items-center space-x-3">
           <span class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[color:var(--border-strong)] bg-[color:var(--glass-strong)] text-[color:var(--text)]">
             <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
@@ -57,9 +57,9 @@
 
       <label class="flex items-center justify-between rounded-[var(--radius-md)] border border-[color:var(--glass-border)] bg-[color:var(--glass-weak)] px-4 py-3 shadow-sm backdrop-blur
                     cursor-pointer transition peer-checked:border-[color:var(--accent)] peer-checked:bg-[color:var(--accent-soft)] peer-checked:shadow-md">
-        <%= form.radio_button :cup_type, "Probe Package",
+        <%= form.radio_button :entry_kind, "Probe Package",
               class: "peer sr-only",
-              checked: (logbook.cup_type == "Probe Package") %>
+              checked: (logbook.entry_kind == "Probe Package") %>
         <div class="flex items-center space-x-3">
           <span class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[color:var(--border-strong)] bg-[color:var(--glass-strong)] text-[color:var(--text)]">
             <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"

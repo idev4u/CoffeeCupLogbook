@@ -47,7 +47,7 @@
         <div id="coffee_burst" class="home-burst pointer-events-none absolute right-10 top-0 -translate-y-3"></div>
         <%= button_to logbooks_path,
               method: :post,
-              params: { logbook: { cup_type: "Coffee", amount: 1 }, quick_add: "1" },
+              params: { logbook: { entry_kind: "Coffee", amount: 1 }, quick_add: "1" },
               form: { data: { turbo: true }, class: "w-full flex justify-center" },
               class: "home-cta inline-flex min-h-[64px] w-full max-w-md items-center justify-center rounded-full bg-gradient-to-b from-[color:var(--accent)] to-[color:var(--accent-strong)] px-6 py-5 text-lg font-semibold text-[color:var(--text-on-accent)] shadow-lg transition hover:shadow-xl active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[color:var(--accent)] focus:ring-offset-2 ring-offset-[color:var(--glass-weak)]",
               aria: { label: "Kaffee hinzufuegen" } do %>
