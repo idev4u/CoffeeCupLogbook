@@ -3,32 +3,38 @@ class StatisticsController < ApplicationController
     scope = Logbook.all
 
     today      = Time.zone.today
-    @today     = scope.where(entry_kind: "Coffee", created_at: today.all_day).sum(:amount)
-    @this_week = scope.where(entry_kind: "Coffee", created_at: today.all_week).sum(:amount)
-    @this_month = scope.where(entry_kind: "Coffee", created_at: today.all_month).sum(:amount)
-    @total     = scope.where(entry_kind: "Coffee").sum(:amount)
+    @today = scope.cups.where(created_at: today.all_day).sum(:amount)
+    @this_week = scope.cups.where(created_at: today.all_week).sum(:amount)
+    @this_month = scope.cups.where(created_at: today.all_month).sum(:amount)
+    @total = scope.cups.sum(:amount)
 
-    @cups_per_day = scope
-      .where(entry_kind: "Coffee")
+    @cups_per_day = scope.cups
       .group_by_day(:created_at, last: 14)
       .sum(:amount)
 
-    @cups_per_month = scope
-      .where(entry_kind: "Coffee")
+    @cups_per_month = scope.cups
       .group_by_month(:created_at, last: 6)
       .sum(:amount)
 
-    @cups_by_type = scope
-      .group(:entry_kind)
+    @entries_by_definition = scope
+      .joins(:entry_definition)
+      .group("entry_definitions.entry_kind", "entry_definitions.name", "entry_definitions.package_size_grams")
       .sum(:amount)
-      .sort_by { |_, v| -v } # meistgetrunkene zuerst
+      .map do |(kind, name, size), count|
+        {
+          kind: kind,
+          name: name,
+          size: size,
+          count: count
+        }
+    end
+    .sort_by { |entry| [entry[:kind] == "package" ? 1 : 0, entry[:size] || 0, entry[:name]] }
+
 
     @first_entry_date = scope.minimum(:created_at)&.to_date
 
     # 👉 Cups per Package (nur verbrauchte Pakete, offene werden ignoriert)
-    package_entries = scope
-      .where(entry_kind: [ "Probe Package", "Plauen Gold Package" ])
-      .where.not(package_size_grams: nil)
+    package_entries = scope.packages
       .order(:created_at)
 
     @packages_detailed       = []
@@ -45,15 +51,14 @@ class StatisticsController < ApplicationController
         start_time = package.created_at
         end_time   = package_entries[index + 1].created_at
 
-        coffees_in_package = scope
-          .where(entry_kind: "Coffee")
+        coffees_in_package = scope.cups
           .where(created_at: start_time..end_time)
           .sum(:amount)
 
         size = package.package_size_grams
 
         @packages_detailed << {
-          entry_kind: package.entry_kind,
+          name: package.definition_name,
           size:     size,
           opened_at: start_time,
           coffees:  coffees_in_package

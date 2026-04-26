@@ -3,9 +3,9 @@ class LogbooksController < ApplicationController
     today = Time.zone.today
     yesterday = today - 1.day
 
-    @today_cups = Logbook.where(entry_kind: "Coffee", created_at: today.all_day).sum(:amount)
-    @yesterday_cups = Logbook.where(entry_kind: "Coffee", created_at: yesterday.all_day).sum(:amount)
-    @last_package_at = Logbook.where.not(package_size_grams: nil).order(created_at: :desc).pick(:created_at)
+    @today_cups = Logbook.cups.where(created_at: today.all_day).sum(:amount)
+    @yesterday_cups = Logbook.cups.where(created_at: yesterday.all_day).sum(:amount)
+    @last_package_at = Logbook.packages.order(created_at: :desc).pick(:created_at)
   end
 
   def show
@@ -14,10 +14,13 @@ class LogbooksController < ApplicationController
 
   def new
     @logbook = Logbook.new
+    @package_definitions = EntryDefinition.active.packages.ordered
   end
 
   def create
     @logbook = Logbook.new(logbook_params)
+    apply_entry_definition(@logbook)
+
 
     retroactive = params.dig(:logbook, :retroactive) == "1"
     opened_on = params.dig(:logbook, :opened_on)
@@ -40,7 +43,7 @@ class LogbooksController < ApplicationController
     if @logbook.save
       if params[:quick_add] == "1"
         today = Time.zone.today
-        @today_cups = Logbook.where(entry_kind: "Coffee", created_at: today.all_day).sum(:amount)
+        @today_cups = Logbook.cups.where(created_at: today.all_day).sum(:amount)
       end
       respond_to do |format|
       if params[:quick_add] == "1"
@@ -55,6 +58,7 @@ class LogbooksController < ApplicationController
         if params[:quick_add] == "1"
           format.turbo_stream { render "logbooks/create_error", status: :unprocessable_entity }
         else
+          @package_definitions = EntryDefinition.active.packages.ordered
           format.html { render :new, status: :unprocessable_entity }
         end
       end
@@ -64,11 +68,31 @@ class LogbooksController < ApplicationController
   private
   def logbook_params
     params.require(:logbook).permit(
-      :entry_kind,
+      # :entry_kind,
+      :entry_definition_id,
       :amount,
-      :package_size_grams,
+      # :package_size_grams,
       :opened_on,
       :retroactive
     )
+  end
+
+  def apply_entry_definition(logbook)
+  definition = logbook.entry_definition || default_coffee_definition
+
+  logbook.entry_definition = definition
+  logbook.entry_kind = legacy_entry_kind(definition)
+  logbook.package_size_grams = definition.package_size_grams
+  end
+
+  def default_coffee_definition
+    EntryDefinition.active.cups.ordered.find_by!(name: "Coffee")
+  end
+
+  def legacy_entry_kind(definition)
+    return "Plauen Gold Package" if definition.name == "Plauen Gold"
+    return "Probe Package" if definition.name == "Probe Paket"
+
+    "Coffee"
   end
 end

@@ -10,12 +10,28 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_26_100929) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_26_125113) do
+  create_table "entry_definitions", force: :cascade do |t|
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.string "entry_kind", null: false
+    t.string "name", null: false
+    t.integer "package_size_grams"
+    t.integer "sort_order", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.index ["active", "sort_order"], name: "index_entry_definitions_on_active_and_sort_order"
+    t.index ["entry_kind"], name: "index_entry_definitions_on_entry_kind"
+  end
+
   create_table "logbooks", force: :cascade do |t|
     t.integer "amount"
     t.datetime "created_at", null: false
+    t.integer "entry_definition_id"
     t.string "entry_kind"
     t.integer "package_size_grams"
     t.datetime "updated_at", null: false
+    t.index ["entry_definition_id"], name: "index_logbooks_on_entry_definition_id"
   end
+
+  add_foreign_key "logbooks", "entry_definitions"
 end

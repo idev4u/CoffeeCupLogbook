@@ -1,0 +1,15 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  name: MyString
+  entry_kind: MyString
+  package_size_grams: 1
+  actvie: false
+  sort_order: 1
+
+two:
+  name: MyString
+  entry_kind: MyString
+  package_size_grams: 1
+  actvie: false
+  sort_order: 1
